@@ -134,9 +134,7 @@ function activate(context) {
             return;
         }
 
-        const code = editor.document.getText();
-
-        sendCodeToServer(code, context);
+        sendCodeToServer(editor, context);
     });
 
     context.subscriptions.push(disposableSendCode);
@@ -285,7 +283,13 @@ function removeCodeFences(text) {
     return text.replace(/^```[\w-]*\n/, '').replace(/\n?```\s*$/, '');
 }
 
-async function sendCodeToServer(code, context) {
+async function sendCodeToServer(editor, context) {
+    // Remember what we are sending and where the answer belongs, before anything async happens
+    const document = editor.document;
+    const startVersion = document.version;
+    const code = document.getText();
+    const insertPosition = document.positionAt(code.length);
+
     const baseUrl = getBaseUrl();
     const model = getModel();
 
@@ -328,13 +332,28 @@ async function sendCodeToServer(code, context) {
             });
 
             const content = removeCodeFences(response.data.choices[0].message.content);
-            const editor = vscode.window.activeTextEditor;
-            if (editor) {
-                editor.edit(editBuilder => {
-                    editBuilder.insert(editor.document.positionAt(code.length), content);
-                });
+
+            // The user may have closed the file or typed in it while we waited.
+            // In that case the insert position is no longer trustworthy, so drop the answer.
+            const fileName = vscode.workspace.asRelativePath(document.uri);
+            if (document.isClosed) {
+                vscode.window.showWarningMessage(`Code Xpert: ${fileName} was closed while waiting, so the response was discarded.`);
+                return;
             }
+            if (document.version !== startVersion) {
+                vscode.window.showWarningMessage(`Code Xpert: ${fileName} was changed while waiting, so the response was discarded instead of being inserted in the wrong place.`);
+                return;
+            }
+
+            // Edit the original document by its URI, whichever editor is active now
+            const edit = new vscode.WorkspaceEdit();
+            edit.insert(document.uri, insertPosition, content);
+            const applied = await vscode.workspace.applyEdit(edit);
+            if (applied) {
             vscode.window.showInformationMessage('I wrote the code!');
+            } else {
+                vscode.window.showErrorMessage(`Code Xpert: could not insert the response into ${fileName}.`);
+            }
         } catch (error) {
             // OpenAI-style servers put the useful message in response.data.error.message
             const detail = error.response?.data?.error?.message || error.message;
