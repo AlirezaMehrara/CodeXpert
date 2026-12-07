@@ -1,58 +1,100 @@
 {
   "name": "codexpert",
   "displayName": "Code Xpert",
-  "description": "Introducing Code Xpert: Your coding sidekick, always there to help! It's your privacy-minded, totally free, open-source companion, effortlessly running with servers or offline. With our VS Code extension, coding becomes a breeze with advanced language models. Say hello to a revolutionized coding experience with Code Xpert!",
-  "version": "0.0.4",
+  "description": "A lightweight AI coding assistant for VS Code, connecting local and hosted OpenAI-compatible language models.",
+  "version": "0.1.0",
   "icon": "logo.png",
-  "repository": {"github": "https://github.com/SudoACoder/CodeXpert"},
   "publisher": "codexpert",
+  "repository": {
+    "type": "github",
+    "url": "https://github.com/AlirezaMehrara/CodeXpert.git"
+  },
+  "homepage": "https://github.com/AlirezaMehrara/CodeXpert#readme",
+  "bugs": {
+    "url": "https://github.com/AlirezaMehrara/CodeXpert/issues"
+  },
+  "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "vscode": "^1.86.0"
   },
   "categories": [
-    "Machine Learning", "Data Science", "Programming Languages"
+    "Programming Languages",
+    "Machine Learning"
+  ],
+  "keywords": [
+    "AI",
+    "code completion",
+    "coding assistant",
+    "LLM",
+    "OpenAI",
+    "Ollama",
+    "local models",
+    "code generation"
   ],
   "activationEvents": [
     "onStartupFinished"
   ],
-
   "main": "./extension.js",
-
   "contributes": {
-    "configuration": [{
-      "title": "mode Config",
-      "properties": {
-        "codexpert.mode": {
-          "type": "string",
-          "scope": "resource",
-          "default": "l"
+    "configuration": [
+      {
+        "title": "Server URL",
+        "properties": {
+          "codexpert.serverurl": {
+            "type": "string",
+            "scope": "machine",
+            "default": "",
+            "description": "Base URL of an OpenAI-compatible API. Must include /v1."
+          }
+        }
+      },
+      {
+        "title": "Model",
+        "properties": {
+          "codexpert.model": {
+            "type": "string",
+            "scope": "machine",
+            "default": "",
+            "description": "Model identifier sent to the configured API."
+          }
         }
       }
-    },{
-      "title": "Server URL",
-      "properties": {
-        "codexpert.serverurl": {
-          "type": "string",
-          "scope": "resource",
-          "default": "https://mrali-codexpert.hf.space/api"
-        }
-      }
-    }],
+    ],
     "commands": [
       {
         "command": "codexpert.openSettings",
-        "title": "Open Settings"
+        "title": "Open Settings",
+        "category": "Code Xpert"
       },
       {
         "command": "codexpert.sendCodeToServer",
-        "title": "Code"
-      }
-    ],
-    "keybindings":[
+        "title": "Code",
+        "category": "Code Xpert"
+      },
       {
-        "command": "codexpert.sendCodeToServer",
-        "key": "ctrl+d",
-        "mac": "cmd+d"
+        "command": "codexpert.configure",
+        "title": "Connect / Configure API",
+        "category": "Code Xpert"
+      },
+      {
+        "command": "codexpert.changeModel",
+        "title": "Change Model",
+        "category": "Code Xpert"
+      },
+      {
+        "command": "codexpert.setApiKey",
+        "title": "Set API Key",
+        "category": "Code Xpert"
+      },
+      {
+        "command": "codexpert.removeApiKey",
+        "title": "Remove API Key",
+        "category": "Code Xpert"
+      },
+      {
+        "command": "codexpert.testConnection",
+        "title": "Test Connection",
+        "category": "Code Xpert"
       }
     ]
   },
@@ -61,17 +103,17 @@
     "pretest": "npm run lint",
     "test": "vscode-test"
   },
+  "dependencies": {
+    "axios": "^1.6.7"
+  },
   "devDependencies": {
     "@types/mocha": "^10.0.6",
     "@types/node": "18.x",
     "@types/vscode": "^1.86.0",
     "@vscode/test-cli": "^0.0.6",
     "@vscode/test-electron": "^2.3.9",
+    "@vscode/vsce": "^2.32.0",
     "eslint": "^8.56.0",
     "typescript": "^5.3.3"
-  },
-  "dependencies": {
-    "@vscode/vsce": "^2.24.0",
-    "axios": "^1.6.7"
   }
 }
