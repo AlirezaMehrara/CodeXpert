@@ -6,60 +6,53 @@
   "icon": "logo.png",
   "publisher": "codexpert",
   "repository": {
-    "type": "github",
+    "type": "git",
     "url": "https://github.com/AlirezaMehrara/CodeXpert.git"
   },
-  "homepage": "https://github.com/AlirezaMehrara/CodeXpert#readme",
-  "bugs": {
-    "url": "https://github.com/AlirezaMehrara/CodeXpert/issues"
-  },
-  "license": "SEE LICENSE IN LICENSE",
+  "publisher": "codexpert",
   "engines": {
     "vscode": "^1.86.0"
   },
   "categories": [
-    "Programming Languages",
-    "Machine Learning"
-  ],
-  "keywords": [
-    "AI",
-    "code completion",
-    "coding assistant",
-    "LLM",
-    "OpenAI",
-    "Ollama",
-    "local models",
-    "code generation"
+    "Machine Learning", "Data Science", "Programming Languages"
   ],
   "activationEvents": [
     "onStartupFinished"
   ],
+
   "main": "./extension.js",
+
   "contributes": {
-    "configuration": [
-      {
-        "title": "Server URL",
-        "properties": {
-          "codexpert.serverurl": {
-            "type": "string",
-            "scope": "machine",
-            "default": "",
-            "description": "Base URL of an OpenAI-compatible API. Must include /v1."
-          }
-        }
-      },
-      {
-        "title": "Model",
-        "properties": {
-          "codexpert.model": {
-            "type": "string",
-            "scope": "machine",
-            "default": "",
-            "description": "Model identifier sent to the configured API."
-          }
+    "configuration": [{
+      "title": "Server URL",
+      "properties": {
+        "codexpert.serverurl": {
+          "type": "string",
+          "scope": "resource",
+          "default": "",
+          "description": "Base URL of an OpenAI-compatible API. It must include /v1 (for example http://localhost:11434/v1). The extension calls <base URL>/chat/completions."
         }
       }
-    ],
+    },{
+      "title": "Model",
+      "properties": {
+        "codexpert.model": {
+          "type": "string",
+          "scope": "resource",
+          "default": "",
+          "description": "Model name sent to the API, for example qwen2.5-coder:1.5b on Ollama."
+        }
+      }
+    },{
+      "title": "Code Xpert",
+      "properties": {
+        "codexpert.automaticCompletions": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically request inline code suggestions while typing. Code context is sent to your configured API."
+        }
+      }
+    }],
     "commands": [
       {
         "command": "codexpert.openSettings",
@@ -96,24 +89,25 @@
         "title": "Test Connection",
         "category": "Code Xpert"
       }
+    ],
+    "keybindings": [
+      {
+        "command": "codexpert.sendCodeToServer",
+        "key": "alt+\\",
+        "when": "editorTextFocus && !editorReadonly"
+      }
     ]
   },
   "scripts": {
-    "lint": "eslint .",
-    "pretest": "npm run lint",
-    "test": "vscode-test"
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@types/node": "18.x",
+    "@types/vscode": "^1.86.0",
+    "@vscode/vsce": "^2.24.0",
+    "eslint": "^8.56.0"
   },
   "dependencies": {
     "axios": "^1.6.7"
-  },
-  "devDependencies": {
-    "@types/mocha": "^10.0.6",
-    "@types/node": "18.x",
-    "@types/vscode": "^1.86.0",
-    "@vscode/test-cli": "^0.0.6",
-    "@vscode/test-electron": "^2.3.9",
-    "@vscode/vsce": "^2.32.0",
-    "eslint": "^8.56.0",
-    "typescript": "^5.3.3"
   }
 }
