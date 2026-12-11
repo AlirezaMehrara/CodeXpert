@@ -28,7 +28,7 @@
       "properties": {
         "codexpert.serverurl": {
           "type": "string",
-          "scope": "resource",
+          "scope": "machine",
           "default": "",
           "description": "Base URL of an OpenAI-compatible API. It must include /v1 (for example http://localhost:11434/v1). The extension calls <base URL>/chat/completions."
         }

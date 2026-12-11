@@ -152,7 +152,7 @@ async function testConnection(context) {
         cancellable: false
     }, async () => {
         try {
-            const res = await axios.get(baseUrl + '/models', { headers: headers });
+            const res = await axios.get(baseUrl + '/models', { headers: headers, timeout: 10000 });
 
             const models = res.data?.data;
             if (!Array.isArray(models)) {

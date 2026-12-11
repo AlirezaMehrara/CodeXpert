@@ -10,6 +10,8 @@ const SYSTEM_PROMPT =
 const MAX_PREFIX_CHARS = 6000;
 const MAX_SUFFIX_CHARS = 2000;
 const TYPING_DELAY_MS = 600;
+// never send these files to the API
+const SENSITIVE_FILE = /([\\/](\.env[^\\/]*|\.npmrc|\.netrc|id_rsa|id_ed25519)|\.(env|pem|key))$/i;
 
 let extensionContext;
 let onBusyChange;
@@ -48,7 +50,8 @@ async function fetchCompletion(languageId, prefix, suffix, baseUrl, model, token
         };
         const res = await axios.post(baseUrl + '/chat/completions', body, {
             headers: headers,
-            signal: controller.signal
+            signal: controller.signal,
+            timeout: 30000 //30sec
         });
 
         return removeCodeFences(res.data.choices[0].message.content).trimEnd();
@@ -62,6 +65,8 @@ async function fetchCompletion(languageId, prefix, suffix, baseUrl, model, token
 }
 
 async function provideInlineCompletionItems(document, position, inlineContext, token) {
+    if (SENSITIVE_FILE.test(document.fileName)) return undefined;
+
     // vscode doesn't always report our own trigger as Invoke, so also look at when the command ran
     const isManual = inlineContext.triggerKind === vscode.InlineCompletionTriggerKind.Invoke
         || Date.now() - manualRequestTime < 3000;
