@@ -1,6 +1,9 @@
 # CodeXpert
 
-A lightweight AI coding assistant for VS Code.
+<p align="center">
+   <img src="https://github.com/SudoACoder/CodeXpert/assets/58640233/127b2ad3-f325-41d7-95d0-ea2dc446b9ec" alt="banner"/>
+   <h1 align="center">A lightweight AI coding assistant for VS Code.</h1>
+</p>
 
 Connect your editor to local or hosted OpenAI-compatible models and get code suggestions directly in your editor.
 
